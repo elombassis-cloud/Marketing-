@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mercado & Aluguel Livre</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f9;
+      margin: 0;
+    }
+    header {
+      background-color: #ffe600;
+      padding: 20px;
+      text-align: center;
+    }
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+    .cadastro {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    input, select {
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button {
+      background-color: #3483fa;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .vitrine {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .tag {
+      background: #e3f2fd;
+      color: #1565c0;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .preco {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2e7d32;
+      margin: 15px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Mercado & Aluguel Livre</h1>
+    <p>Sua taxa de plataforma: <strong>10% por transação</strong></p>
+  </header>
+
+  <main class="container">
+    <section class="cadastro">
+      <h2>Cadastrar Novo Item (Área do Comerciante)</h2>
+      <input type="text" id="nome" placeholder="Nome do produto (ex: Furadeira)">
+      <select id="tipo">
+        <option value="Venda">Venda</option>
+        <option value="Aluguel (Diária)">Aluguel (Diária)</option>
+      </select>
+      <input type="number" id="preco" placeholder="Valor em R$ (ex: 100)">
+      <button onclick="adicionarProduto()">Publicar na Vitrine</button>
+    </section>
+
+    <section>
+      <h2>Produtos Disponíveis</h2>
+      <div id="vitrine" class="vitrine"></div>
+    </section>
+  </main>
+
+  <script>
+    let produtos = JSON.parse(localStorage.getItem('meusProdutos')) || [
+      { nome: 'Betoneira 400L', tipo: 'Aluguel (Diária)', preco: 80 },
+      { nome: 'Parafusadeira sem fio', tipo: 'Venda', preco: 250 }
+    ];
+
+    function mostrarProdutos() {
+      const vitrine = document.getElementById('vitrine');
+      vitrine.innerHTML = '';
+
+      produtos.forEach((item) => {
+        vitrine.innerHTML += `
+          <div class="card">
+            <span class="tag">${item.tipo}</span>
+            <h3>${item.nome}</h3>
+            <p class="preco">R$ ${item.preco.toFixed(2)}</p>
+            <button onclick="simularNegocio('${item.nome}', ${item.preco}, '${item.tipo}')">
+              ${item.tipo === 'Venda' ? 'Comprar' : 'Alugar'}
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    function adicionarProduto() {
+      const nome = document.getElementById('nome').value;
+      const tipo = document.getElementById('tipo').value;
+      const preco = parseFloat(document.getElementById('preco').value);
+
+      if (!nome || isNaN(preco) || preco <= 0) {
+        alert('Preencha o nome e um valor válido!');
+        return;
+      }
+
+      produtos.push({ nome, tipo, preco });
+      localStorage.setItem('meusProdutos', JSON.stringify(produtos));
+
+      document.getElementById('nome').value = '';
+      document.getElementById('preco').value = '';
+      mostrarProdutos();
+    }
+
+    function simularNegocio(nome, preco, tipo) {
+      let dias = 1;
+      if (tipo.includes('Aluguel')) {
+        dias = parseInt(prompt(`Quantos dias deseja alugar "${nome}"?`, '1'));
+        if (isNaN(dias) || dias <= 0) return;
+      }
+
+      const total = preco * dias;
+      const suaTaxa = total * 0.10;
+      const repasseLojista = total - suaTaxa;
+
+      alert(
+        `Resumo do Pedido:\n` +
+        `Item: ${nome} (${dias}x)\n` +
+        `Total pago pelo cliente: R$ ${total.toFixed(2)}\n` +
+        `Sua comissão (10%): R$ ${suaTaxa.toFixed(2)}\n` +
+        `Valor do comerciante: R$ ${repasseLojista.toFixed(2)}`
+      );
+    }
+
+    mostrarProdutos();
+  </script>
+</body>
+</html>
